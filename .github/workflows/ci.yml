@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    name: Firmware build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Fetch STM32CubeF1
+        run: |
+          git clone --depth 1 --branch v1.8.7 --filter=blob:none --sparse \
+            https://github.com/STMicroelectronics/STM32CubeF1.git "$RUNNER_TEMP/STM32CubeF1"
+          cd "$RUNNER_TEMP/STM32CubeF1"
+          git sparse-checkout set --no-cone \
+            '/Drivers/STM32F1xx_HAL_Driver/' \
+            '/Drivers/CMSIS/' \
+            '/Middlewares/ST/STM32_USB_Device_Library/' \
+            '/.gitmodules'
+          git submodule update --init --depth 1 \
+            Drivers/STM32F1xx_HAL_Driver \
+            Drivers/CMSIS/Device/ST/STM32F1xx \
+            Middlewares/ST/STM32_USB_Device_Library
+
+      - name: Build firmware
+        env:
+          CUBE_F1_PATH: ${{ runner.temp }}/STM32CubeF1
+        run: ./scripts/build_firmware.sh
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-task-pwm-firmware
+          path: |
+            build/firmware.elf
+            build/firmware.hex
+            build/firmware.bin

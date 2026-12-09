@@ -2,6 +2,7 @@
 
 # stm32_simple_task_pwm
 
+[![CI](https://github.com/Shikaree68/stm32_simple_task_pwm/actions/workflows/ci.yml/badge.svg)](https://github.com/Shikaree68/stm32_simple_task_pwm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Тестовое задание для STM32F103C8T6 («BluePill»): виртуальный COM-порт по USB,
@@ -18,12 +19,23 @@ PWM на таймере и управление шириной импульса 
 
 ## Сборка
 
+### STM32CubeIDE
+
 1. Откройте `SimpleTaskPWM.ioc` в STM32CubeIDE.
 2. Перегенерируйте проект из `.ioc`, если менялись настройки периферии.
 3. Соберите проект и прошейте плату.
 
-Проект создан в STM32CubeIDE и использует HAL; отдельная сборка через CMake не
-предусмотрена. Настройки тактирования, таймера и USB заданы в `.ioc`.
+### Командная строка
+
+Нужны `arm-none-eabi-gcc/g++` и checkout STM32CubeF1 v1.8.x с
+инициализированными сабмодулями HAL, CMSIS device и USB Device Library:
+
+```bash
+CUBE_F1_PATH=/path/to/STM32CubeF1 ./scripts/build_firmware.sh
+```
+
+Скрипт собирает `build/firmware.elf`, `.hex` и `.bin`; такую же сборку
+запускает CI. Настройки тактирования, таймера и USB заданы в `.ioc`.
 
 ## Проверка
 
@@ -44,7 +56,8 @@ A test assignment for the STM32F103C8T6 BluePill: a USB CDC virtual COM port,
 PWM on `TIM1` channel 1 (`PA8`) and an `ATNxxxx` command that sets the pulse
 width in microseconds. The user button on `PB0` toggles PWM with non-blocking
 debouncing. Open `SimpleTaskPWM.ioc` in STM32CubeIDE, regenerate if needed,
-build and flash.
+build and flash. A command-line build is also available:
+`CUBE_F1_PATH=/path/to/STM32CubeF1 ./scripts/build_firmware.sh`.
 
 ## Лицензия
 
